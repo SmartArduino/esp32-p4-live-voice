@@ -11,6 +11,8 @@
 
 > **状态：** ESP-IDF v5.5.3 下编译通过。设置、加密通道、网页和界面都有电脑上的自动测试，配置网页已经在浏览器里和运行同一份 C 代码的模拟开发板走通全流程。**还没有在开发板上运行过，也没有用真实的 API Key 通过话：喇叭、麦克风、回声消除、摄像头、真实的蓝牙连接都没有实机验证。** 请当作测试固件，问题请提 [issue](../../issues)。
 
+**开发板资料站：** [网页烧录这个固件（测试版）](https://p4a.doit.am/flash/?app=live) · [项目介绍](https://p4a.doit.am/apps/live/) · [接线和上手教程](https://p4a.doit.am/docs/)
+
 ## 用网页蓝牙配置
 
 <p align="center"><img src="docs/web.png" width="760" alt="配置网页的三个画面：核对数字、填写 Wi-Fi 和 API Key、配置成功"></p>

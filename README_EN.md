@@ -11,6 +11,8 @@ A port of [openai/openai-live-esp32](https://github.com/openai/openai-live-esp32
 
 > **Status:** builds with ESP-IDF v5.5.3. Settings, encrypted channel, web page and UI have automated tests on a PC, and the setup page has been run end to end in a browser against a simulated board that runs the same C code. **It has not run on a board yet, and no call has been made with a real API key: speaker, microphone, echo cancellation, camera and the real Bluetooth connection are untested on hardware.** Treat it as test firmware and please [report](../../issues) what you find.
 
+**Board site:** [flash this firmware from the browser (beta)](https://p4a.doit.am/en/flash/?app=live) · [project page](https://p4a.doit.am/en/apps/live/) · [wiring and tutorials](https://p4a.doit.am/en/docs/)
+
 ## Setup over Web Bluetooth
 
 <p align="center"><img src="docs/web.png" width="760" alt="Three views of the setup page: comparing digits, entering Wi-Fi and API key, success"></p>
