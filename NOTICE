@@ -1,0 +1,36 @@
+esp32-p4-live-voice
+Copyright 2026-2027 SmartArduino
+
+Licensed under the Apache License, Version 2.0 (see LICENSE), except:
+
+- third_party/openai-live-esp32 (git submodule)
+  OpenAI Live SDK for ESP32, https://github.com/openai/openai-live-esp32 at
+  commit 451481a016879d8263a62089fc7bbc002baef852, unmodified. Apache-2.0,
+  Copyright 2026 OpenAI. Its WebRTC transport derives from libpeer (MIT,
+  Copyright (c) 2021 sepfy). See its NOTICE, THIRD_PARTY_NOTICES.md and
+  packages/peer/NOTICE. This project replaces one function call at link time
+  (live_session_create, see main/main.c) to choose the voice.
+
+- .deps, created by tools/prepare.py, not part of this repository
+  Mbed TLS (Apache-2.0), libsrtp and usrsctp (BSD), downloaded and patched by
+  the SDK's own scripts. Licenses in
+  third_party/openai-live-esp32/packages/peer/licenses.
+
+- third_party/ESPP4-A (git submodule)
+  Board files for the ESPP4-A dev board. Apache-2.0, with exceptions listed
+  in third_party/ESPP4-A/NOTICE. This project builds the board definition,
+  the generated board code, components/gc4023 and components/p4_wireless
+  (a prebuilt Wi-Fi and Bluetooth driver library) from it.
+
+- main/font_cn*.c
+  Glyph subsets of Source Han Sans SC. SIL Open Font License 1.1
+  (main/font_cn.LICENSE.txt).
+
+Components fetched by the ESP-IDF component manager at build time keep their
+own licenses: LVGL (MIT), cJSON (MIT), and from Espressif esp-sr,
+esp_audio_codec, esp_codec_dev, esp_board_manager, esp_video, esp_ipa
+(Espressif's MIT variants, for use on Espressif chips), esp_h264, esp-dsp,
+esp_cam_sensor, esp_lvgl_port and others (Apache-2.0). Versions are pinned in
+main/idf_component.yml.
+
+This project is not affiliated with or endorsed by OpenAI.

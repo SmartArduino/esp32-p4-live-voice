@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- No requests (connect-src), no form posts (form-action), no foreign scripts:
+     the key has one way out, the encrypted Bluetooth channel to the board. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<title>P4 Live 蓝牙配置</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="brand"><img src="icon.svg" alt="" width="32" height="32"><span>P4 Live</span></div>
+  <button id="language" type="button" class="quiet">English</button>
+</header>
+
+<main>
+  <section id="view-start">
+    <h1 data-t="title">用蓝牙配置语音助手</h1>
+    <p class="lead" data-t="lead">把 Wi-Fi 和 OpenAI API Key 写进 ESPP4-A 开发板。内容在浏览器里加密，经蓝牙直接发给开发板，不经过任何服务器。</p>
+    <ol class="steps">
+      <li data-t="step1">开发板通电，第一次会自动进入配置画面；以后点屏幕右上角的齿轮。</li>
+      <li data-t="step2">点下面的按钮，在列表里选择屏幕上显示的名字（P4-Live-XXXX）。</li>
+      <li data-t="step3">核对网页和屏幕上的六位数字，一样就两边都确认。</li>
+    </ol>
+    <button id="connect" type="button" class="primary" data-t="connect">连接设备</button>
+    <div id="unsupported" class="notice warn" hidden>
+      <strong data-t="unsupportedTitle">这个浏览器不支持网页蓝牙</strong>
+      <p id="unsupported-text"></p>
+    </div>
+  </section>
+
+  <section id="view-wait" hidden>
+    <div class="spinner" aria-hidden="true"></div>
+    <p class="center" id="wait-text" role="status"></p>
+  </section>
+
+  <section id="view-code" hidden>
+    <h1 data-t="codeTitle">两边的数字一样吗？</h1>
+    <p class="code" id="code" aria-live="polite">000 000</p>
+    <p class="lead" data-t="codeLead">请看开发板的屏幕。数字一样，说明网页连的就是你面前这块板子，中间没有别人。</p>
+    <div class="pair">
+      <button id="code-no" type="button" data-t="codeNo">不一样</button>
+      <button id="code-yes" type="button" class="primary" data-t="codeYes">一样</button>
+    </div>
+  </section>
+
+  <section id="view-form" hidden>
+    <p class="connected"><span class="dot"></span><span id="device-name"></span></p>
+    <form id="form" autocomplete="off" novalidate>
+      <fieldset>
+        <legend data-t="network">Wi-Fi</legend>
+        <label for="ssid" data-t="ssid">网络名称</label>
+        <div class="inline">
+          <input id="ssid" name="ssid" maxlength="32" list="networks" autocapitalize="off" spellcheck="false" required>
+          <button id="scan" type="button" data-t="scan">搜索</button>
+        </div>
+        <datalist id="networks"></datalist>
+        <div id="network-list" class="networks" hidden></div>
+        <label for="password" data-t="password">密码</label>
+        <div class="inline">
+          <input id="password" name="password" type="password" maxlength="64" autocomplete="new-password" autocapitalize="off" spellcheck="false">
+          <button type="button" class="reveal" data-for="password" data-t="show">显示</button>
+        </div>
+        <label class="check" id="open-row"><input id="open" type="checkbox"> <span data-t="open">这个网络没有密码</span></label>
+        <p class="hint" data-t="networkHint">支持 2.4G 和 5G。这个网络要能访问 api.openai.com，OpenAI 没有开放服务的地区（例如中国大陆）用不了。</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>OpenAI API Key</legend>
+        <label for="key">API Key</label>
+        <div class="inline">
+          <input id="key" name="key" type="password" maxlength="250" autocomplete="off" autocapitalize="off" spellcheck="false">
+          <button type="button" class="reveal" data-for="key" data-t="show">显示</button>
+        </div>
+        <p class="hint" data-t="keyHint">建议在 OpenAI 后台新建一个项目，给它单独的 Key 并设置预算上限。Key 保存在开发板的闪存里，没有加密，能拿到板子的人有办法读出来；板子转手前请先清除。</p>
+      </fieldset>
+
+      <fieldset>
+        <legend data-t="assistant">助手</legend>
+        <label for="voice" data-t="voice">声音</label>
+        <input id="voice" name="voice" maxlength="63" list="voices" autocapitalize="off" spellcheck="false">
+        <datalist id="voices"></datalist>
+        <label for="prompt" data-t="prompt">人设和要求</label>
+        <textarea id="prompt" name="prompt" rows="4"></textarea>
+        <label for="greeting" data-t="greeting">开场白</label>
+        <input id="greeting" name="greeting">
+        <p class="hint" data-t="greetingHint">填了，接通后它先开口；不填，它等你说话，安静 30 秒后进入较便宜的待机状态。</p>
+        <label class="check"><input id="search" type="checkbox"> <span data-t="search">允许上网搜索（另外计费）</span></label>
+        <label class="check"><input id="camera" type="checkbox"> <span data-t="camera">通话时使用摄像头，每秒一张画面（另外计费）</span></label>
+      </fieldset>
+
+      <fieldset>
+        <legend data-t="device">设备</legend>
+        <label for="volume"><span data-t="volume">音量</span> <output id="volume-value" for="volume"></output></label>
+        <input id="volume" name="volume" type="range" min="0" max="100" step="5">
+        <label for="lang" data-t="lang">屏幕语言</label>
+        <select id="lang" name="lang"><option value="zh">中文</option><option value="en">English</option></select>
+        <details>
+          <summary data-t="advanced">高级</summary>
+          <label for="model" data-t="model">语音模型</label>
+          <input id="model" name="model" maxlength="63" autocapitalize="off" spellcheck="false">
+          <label for="backend" data-t="backend">后台模型（搜索和复杂问题）</label>
+          <input id="backend" name="backend" maxlength="63" autocapitalize="off" spellcheck="false">
+          <label for="rotate" data-t="rotate">摄像头画面旋转</label>
+          <select id="rotate" name="rotate"><option>0</option><option>90</option><option>180</option><option>270</option></select>
+          <label class="check"><input id="echo" type="checkbox"> <span data-t="echo">回声消除（可以随时打断它说话）</span></label>
+          <button id="erase" type="button" class="danger" data-t="erase">清除板子上的全部配置</button>
+        </details>
+      </fieldset>
+
+      <p id="form-error" class="notice bad" role="alert" hidden></p>
+      <button id="save" type="submit" class="primary" data-t="save">保存并测试</button>
+    </form>
+  </section>
+
+  <section id="view-result" hidden>
+    <h1 id="result-title"></h1>
+    <p class="lead" id="result-text"></p>
+    <div class="pair">
+      <button id="back" type="button" data-t="back">返回修改</button>
+      <button id="restart" type="button" class="primary" data-t="restart">重启开发板</button>
+    </div>
+  </section>
+
+  <section id="view-end" hidden>
+    <h1 id="end-title"></h1>
+    <p class="lead" id="end-text"></p>
+    <button id="again" type="button" class="primary" data-t="again">重新连接</button>
+  </section>
+</main>
+
+<footer>
+  <p data-t="privacy">这个页面没有统计，不使用 Cookie。页面的安全策略让浏览器拦下一切上传请求，填写的内容只从蓝牙发给开发板。</p>
+  <p><a href="https://github.com/SmartArduino/esp32-p4-live-voice" rel="noopener" data-t="source">源代码和使用说明</a> · <span data-t="unofficial">非 OpenAI 官方项目</span></p>
+</footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+[submodule "third_party/ESPP4-A"]
+	path = third_party/ESPP4-A
+	url = https://github.com/SmartArduino/ESPP4-A
+[submodule "third_party/openai-live-esp32"]
+	path = third_party/openai-live-esp32
+	url = https://github.com/openai/openai-live-esp32
